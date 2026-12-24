@@ -1,31 +1,34 @@
-# Laravel + Livewire Starter Kit
+# ToyLand — интернет-магазин игрушек
 
-## Introduction
+Учебное приложение на Laravel 13, Livewire 4, Flux и SQLite. Интерфейс на русском языке, стандартные компоненты Flux. Каталог из 8 игрушек; оформление и автоматический расчёт суммы; свои заказы покупателя; администратор меняет статусы.
 
-Our Laravel + [Livewire](https://livewire.laravel.com) starter kit provides a robust, modern starting point for building Laravel applications with a Livewire frontend.
+## Запуск локально
 
-Livewire is a powerful way of building dynamic, reactive, frontend UIs using just PHP. It's a great fit for teams that primarily use Blade templates and are looking for a simpler alternative to JavaScript-driven SPA frameworks like React and Vue.
+PHP 8.5 с pdo_sqlite, SQLite и mbstring; Composer; Node.js 22+.
+```bash
+composer install
+npm ci
+npm run build
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate --seed
+php artisan serve
+```
 
-This Livewire starter kit utilizes Livewire 4, TypeScript, Tailwind, and the [Flux UI](https://fluxui.dev) component library.
+Перейдите по адресу http://localhost:8000. На Windows вместо `cp` и `touch` используйте `Copy-Item .env.example .env` и `New-Item database/database.sqlite -ItemType File`.
+Учебная локальная учётная запись: **administrator / administrator**. При производственном запуске задайте `TOYLAND_ADMIN_PASSWORD` до выполнения сидера и используйте отдельное защищённое окружение с `APP_DEBUG=false`. Не вводите реальные персональные данные в учебное демо.
 
-If you are looking for the alternate configurations of this starter kit, they can be found in the following branches:
+## Проверка
+```bash
+php artisan test tests/Feature/ToyLandTest.php
+php artisan test
+```
 
-- [workos](https://github.com/laravel/livewire-starter-kit/tree/workos) - if WorkOS is selected for authentication
+Все бизнес-операции проверяются на SQLite в памяти. Пользовательские данные и .env не хранятся в Git. Пункт «Онлайн на сайте» фиксирует выбранный способ оплаты; платёжный сервис не интегрирован.
 
-## Official Documentation
+## Развёртывание
 
-Documentation for all Laravel starter kits can be found on the [Laravel website](https://laravel.com/docs/starter-kits).
+Установите зависимости, соберите фронтенд (npm ci && npm run build), создайте .env из .env.example, задайте APP_ENV=production, APP_DEBUG=false, APP_URL, TOYLAND_ADMIN_PASSWORD, постоянный путь DB_DATABASE. Выполните php artisan key:generate и php artisan migrate --seed --force. Document root веб-сервера — public/. Папки storage, bootstrap/cache и файл SQLite должны быть доступны на запись только сервисному пользователю.
 
-## Contributing
-
-Thank you for considering contributing to our starter kit! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-All contributions to the Starter Kits from now on should be made through [Maestro](https://github.com/laravel/maestro).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## License
-
-The Laravel + Livewire starter kit is open-sourced software licensed under the MIT license.
+Основа: официальный MIT [Laravel Livewire Starter Kit](https://github.com/laravel/livewire-starter-kit).

@@ -25,7 +25,8 @@ class ProfileUpdateTest extends TestCase
         $this->actingAs($user);
 
         $response = Livewire::test('pages::settings.profile')
-            ->set('name', 'Test User')
+            ->set('lastname', 'Test')
+            ->set('firstname', 'User')
             ->set('email', 'test@example.com')
             ->call('updateProfileInformation');
 
@@ -45,7 +46,8 @@ class ProfileUpdateTest extends TestCase
         $this->actingAs($user);
 
         Livewire::test('pages::settings.profile')
-            ->set('name', 'Test User')
+            ->set('lastname', 'Test')
+            ->set('firstname', 'User')
             ->set('email', 'Test@Example.com')
             ->call('updateProfileInformation')
             ->assertHasNoErrors();
@@ -55,7 +57,7 @@ class ProfileUpdateTest extends TestCase
         $this->post(route('logout'));
 
         $this->post(route('login.store'), [
-            'email' => 'Test@Example.com',
+            'login' => $user->login,
             'password' => 'password',
         ]);
 
@@ -69,7 +71,8 @@ class ProfileUpdateTest extends TestCase
         $this->actingAs(User::factory()->create());
 
         Livewire::test('pages::settings.profile')
-            ->set('name', 'Test User')
+            ->set('lastname', 'Test')
+            ->set('firstname', 'User')
             ->set('email', 'Taken@Example.com')
             ->call('updateProfileInformation')
             ->assertHasErrors(['email']);
@@ -82,7 +85,8 @@ class ProfileUpdateTest extends TestCase
         $this->actingAs($user);
 
         $response = Livewire::test('pages::settings.profile')
-            ->set('name', 'Test User')
+            ->set('lastname', 'Test')
+            ->set('firstname', 'User')
             ->set('email', $user->email)
             ->call('updateProfileInformation');
 
