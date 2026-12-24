@@ -2,6 +2,8 @@
 
 return [
 
+    'admin_password' => env('TOYLAND_ADMIN_PASSWORD'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Name

@@ -2,24 +2,51 @@
 
 namespace Database\Seeders;
 
+use App\Models\Product;
+use App\Models\Status;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
+    private const CATALOG = [
+        ['Конструктор «Замок рыцаря», 520 деталей', 'Конструкторы', 2490],
+        ['Конструктор «Пожарная станция», 310 деталей', 'Конструкторы', 1790],
+        ['Кукла «Алиса» с набором одежды', 'Куклы', 1350],
+        ['Плюшевый медведь, 40 см', 'Мягкие игрушки', 990],
+        ['Плюшевый заяц, 25 см', 'Мягкие игрушки', 650],
+        ['Настольная игра «Весёлая ферма»', 'Настольные игры', 1120],
+        ['Гоночная машинка на радиоуправлении', 'Машинки', 2150],
+        ['Набор машинок «Спецтехника», 6 шт.', 'Машинки', 780],
+    ];
 
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        foreach (Status::TITLES as $title) {
+            Status::firstOrCreate(['title' => $title]);
+        }
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        foreach (self::CATALOG as [$title, $category, $price]) {
+            Product::updateOrCreate(['title' => $title], ['category' => $category, 'price' => $price]);
+        }
+
+        $password = config('app.admin_password');
+        if (! $password && app()->environment('local', 'testing')) {
+            $password = 'administrator';
+        }
+
+        // Для публичного сервера пароль администратора задаётся отдельно.
+        if ($password && ! User::where('login', 'administrator')->exists()) {
+            (new User)->forceFill([
+                'lastname' => 'Администратор',
+                'firstname' => 'Магазина',
+                'middlename' => null,
+                'tel' => '+79000000000',
+                'email' => 'administrator@example.test',
+                'login' => 'administrator',
+                'password' => $password,
+                'role' => 'admin',
+            ])->save();
+        }
     }
 }

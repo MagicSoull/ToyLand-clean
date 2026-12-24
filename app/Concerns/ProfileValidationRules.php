@@ -3,50 +3,26 @@
 namespace App\Concerns;
 
 use App\Models\User;
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Unique;
 
 trait ProfileValidationRules
 {
-    /**
-     * Get the validation rules used to validate user profiles.
-     *
-     * @return array<string, array<int, Unique|ValidationRule|array<mixed>|string>>
-     */
     protected function profileRules(?int $userId = null): array
     {
-        return [
-            'name' => $this->nameRules(),
-            'email' => $this->emailRules($userId),
-        ];
-    }
+        $email = Rule::unique(User::class, 'email');
+        $login = Rule::unique(User::class, 'login');
+        if ($userId !== null) {
+            $email->ignore($userId);
+            $login->ignore($userId);
+        }
 
-    /**
-     * Get the validation rules used to validate user names.
-     *
-     * @return array<int, Unique|ValidationRule|array<mixed>|string>
-     */
-    protected function nameRules(): array
-    {
-        return ['required', 'string', 'max:255'];
-    }
-
-    /**
-     * Get the validation rules used to validate user emails.
-     *
-     * @return array<int, Unique|ValidationRule|array<mixed>|string>
-     */
-    protected function emailRules(?int $userId = null): array
-    {
         return [
-            'required',
-            'string',
-            'email',
-            'max:255',
-            $userId === null
-                ? Rule::unique(User::class)
-                : Rule::unique(User::class)->ignore($userId),
+            'lastname' => ['required', 'string', 'max:100'],
+            'firstname' => ['required', 'string', 'max:100'],
+            'middlename' => ['nullable', 'string', 'max:100'],
+            'tel' => ['required', 'string', 'max:20', 'regex:/^\+?[0-9 ()-]{10,20}$/'],
+            'email' => ['required', 'email', 'max:255', $email],
+            'login' => ['required', 'string', 'max:100', 'regex:/^[A-Za-z0-9_-]+$/', $login],
         ];
     }
 }
